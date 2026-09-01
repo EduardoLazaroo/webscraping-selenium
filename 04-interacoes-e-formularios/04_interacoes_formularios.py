@@ -1,19 +1,32 @@
 # ==============================================================================
 # SCRIPT: 04_interacoes_formularios.py
-# OBJETIVO: Simular preenchimento de formulário, checkbox, dropdown e ActionChains.
+# OBJETIVO: Formulários, Select e ActionChains (Compatível com Local e Colab).
 # SITE ALVO: https://the-internet.herokuapp.com
 # ==============================================================================
 
+import sys
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import Select
 from selenium.webdriver import ActionChains
+from selenium.webdriver.chrome.options import Options
 import time
+
+def criar_driver():
+    options = Options()
+    if 'google.colab' in sys.modules:
+        options.add_argument("--headless=new")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
+        options.add_argument("--disable-gpu")
+        options.add_argument("--window-size=1920,1080")
+    else:
+        options.add_argument("--start-maximized")
+    return webdriver.Chrome(options=options)
 
 def testar_interacoes():
     print("🚀 Inicializando o navegador...")
-    driver = webdriver.Chrome()
-    driver.maximize_window()
+    driver = criar_driver()
 
     try:
         url = "https://the-internet.herokuapp.com/inputs"
@@ -32,7 +45,7 @@ def testar_interacoes():
 
         print("✍️ Digitando o número '98765'...")
         campo_numero.send_keys("98765")
-        time.sleep(2)
+        time.sleep(1)
 
         url_dropdown = "https://the-internet.herokuapp.com/dropdown"
         print(f"\n🌐 Acessando página de Dropdown: {url_dropdown}")
@@ -48,11 +61,11 @@ def testar_interacoes():
 
         print("👉 Selecionando 'Option 2' pelo texto visível...")
         select.select_by_visible_text("Option 2")
-        time.sleep(2)
+        time.sleep(1)
 
         print("👉 Selecionando 'Option 1' pelo índice...")
         select.select_by_index(1)
-        time.sleep(2)
+        time.sleep(1)
 
         url_hovers = "https://the-internet.herokuapp.com/hovers"
         print(f"\n🌐 Acessando página de Hovers: {url_hovers}")
@@ -63,7 +76,7 @@ def testar_interacoes():
         actions = ActionChains(driver)
         print("🖱️ Passando o mouse (hover) sobre a primeira imagem de perfil...")
         actions.move_to_element(avatar_1).perform()
-        time.sleep(2)
+        time.sleep(1)
 
         legenda = driver.find_element(By.XPATH, "(//div[@class='figcaption']/h5)[1]")
         print(f"✅ Texto da legenda que apareceu no hover: '{legenda.text}'")

@@ -1,10 +1,11 @@
 # ==============================================================================
 # SCRIPT: 09_projeto_pratico.py
-# PROJETO FINAL: Web Scraper de E-Commerce com Paginação e Exportação Dupla
+# PROJETO FINAL: Web Scraper de E-Commerce com Paginação (Compatível com Colab)
 # SITE ALVO: http://books.toscrape.com/
 # AUTOR: Curso Completo de Selenium & Python
 # ==============================================================================
 
+import sys
 import csv
 import json
 import time
@@ -20,15 +21,20 @@ from selenium.common.exceptions import NoSuchElementException
 
 def iniciar_driver(headless: bool = True) -> webdriver.Chrome:
     """
-    Configura e inicializa o navegador Google Chrome com opções otimizadas.
+    Configura e inicializa o navegador Google Chrome com suporte automático ao Google Colab.
     """
     print("🛠️ Configurando opções do navegador Chrome...")
     options = Options()
     
-    if headless:
+    if headless or 'google.colab' in sys.modules:
         print("🕶️ Executando em MODO HEADLESS (sem interface gráfica).")
         options.add_argument("--headless=new")
     
+    if 'google.colab' in sys.modules:
+        print("⚡ Ambiene Google Colab detectado! Adicionando flags Linux de nuvem...")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
+
     options.add_argument("--disable-gpu")
     options.add_argument("--window-size=1920,1080")
     options.add_argument("--disable-blink-features=AutomationControlled")

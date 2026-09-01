@@ -1,17 +1,30 @@
 # ==============================================================================
 # SCRIPT: 03_localizando_elementos.py
-# OBJETIVO: Demonstrar todas as formas de localizar elementos HTML no Selenium.
+# OBJETIVO: Demonstrar By, XPATH e CSS Selectors (Compatível com Local e Colab).
 # SITE ALVO: http://books.toscrape.com/
 # ==============================================================================
 
+import sys
 from selenium import webdriver
 from selenium.webdriver.common.by import By
+from selenium.webdriver.chrome.options import Options
 import time
+
+def criar_driver():
+    options = Options()
+    if 'google.colab' in sys.modules:
+        options.add_argument("--headless=new")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
+        options.add_argument("--disable-gpu")
+        options.add_argument("--window-size=1920,1080")
+    else:
+        options.add_argument("--start-maximized")
+    return webdriver.Chrome(options=options)
 
 def executar_localizacao():
     print("🚀 Iniciando o navegador para o site Books to Scrape...")
-    driver = webdriver.Chrome()
-    driver.maximize_window()
+    driver = criar_driver()
 
     try:
         driver.get("http://books.toscrape.com/")
@@ -46,7 +59,7 @@ def executar_localizacao():
             print(f"  📦 Estoque: {estoque}")
             print("-" * 40)
 
-        time.sleep(3)
+        time.sleep(2)
 
     except Exception as e:
         print(f"❌ Erro ao localizar elemento: {e}")

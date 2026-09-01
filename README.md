@@ -1,86 +1,87 @@
-# 🐍 Curso Completo de Web Scraping com Python e Selenium 4
+# 🐍 Curso Completo de Web Scraping com Python e Selenium 4 (Compatível com Local & Google Colab)
 
-Seja bem-vindo ao **Guia Definitivo e Didático de Web Scraping com Python e Selenium**! Este material foi especialmente desenvolvido para estudantes, desenvolvedores e pesquisadores que desejam dominar a automação web e a extração de dados de forma profissional, segura e eficiente.
+Seja bem-vindo ao **Guia Definitivo e Didático de Web Scraping com Python e Selenium 4**! Este material foi desenvolvido para estudantes, professores e desenvolvedores que buscam um conteúdo prático, rico em comentários e **100% pronto para rodar tanto em seu computador local (Windows/Mac/Linux) quanto no Google Colab**.
 
 ---
 
 ## 🗺️ Sumário do Curso
 
-O curso está dividido em 9 módulos progressivos em arquivos Markdown (`.md`). Você pode navegar diretamente para o tópico desejado utilizando os links abaixo:
+O curso está organizado em 10 módulos em arquivos Markdown (`.md`) e scripts Python (`.py`):
+
+0. [Módulo 00 - Executando no Google Colab (Guia Rápido)](./00-configuracao-google-colab/README.md)
+   - O que muda no ambiente de nuvem sem interface gráfica (Headless).
+   - Instalação das dependências no Colab (`!apt-get install chromium-chromedriver`).
+   - Visualização de screenshots (`IPython.display.Image`) e download de arquivos CSV/JSON.
 
 1. [Módulo 01 - Introdução e Configuração de Ambiente](./01-introducao-e-configuracao/README.md)
-   - O que é Web Scraping?
-   - Instalação do Python, criação de `venv` e instalação do Selenium 4.
-   - Entendendo o Selenium Manager (drivers automáticos).
-   - O primeiro script Python "Hello World" com Selenium.
+   - O que é Web Scraping vs Web Crawling e princípios éticos.
+   - Instalação do Python, `venv` e Selenium 4 (Selenium Manager).
+   - Primeiro script "Hello World" com Selenium.
 
 2. [Módulo 02 - Fundamentos de Navegação Web](./02-fundamentos-navegacao/README.md)
-   - Inicialização e controle da janela do navegador.
-   - Navegação: abrir URLs, voltar, avançar e recarregar páginas.
-   - Inspeção de metadados (Título, URL atual, Código Fonte).
-   - Screenshots e encerramento seguro de sessão (`close` vs `quit`).
+   - Controle da janela, comandos `get()`, `back()`, `forward()`, `refresh()`.
+   - Leitura de metadados (`title`, `current_url`, `page_source`) e screenshots.
+   - Diferença entre `close()` e `quit()`.
 
 3. [Módulo 03 - Localização de Elementos no DOM](./03-localizacao-de-elementos/README.md)
-   - A classe `By` do Selenium.
-   - `find_element` vs `find_elements`.
-   - Estratégias de busca: `ID`, `CLASS_NAME`, `NAME`, `TAG_NAME`, `LINK_TEXT`.
-   - **Guia Completo de XPATH**: caminhos relativos, seletores flexíveis e eixos.
-   - **Guia Completo de CSS Selectors**.
+   - A classe `By` e `find_element` vs `find_elements`.
+   - **Super Guia XPATH Relativo** (atributos, textos, `contains`, eixos) e **CSS Selectors**.
 
 4. [Módulo 04 - Interações com Elementos e Formulários](./04-interacoes-e-formularios/README.md)
-   - Cliques, digitação (`send_keys`) e limpeza de campos (`clear`).
-   - Manipulação avançada de Dropdowns (`Select`).
-   - Verificação de estado (`is_selected`, `is_enabled`, `is_displayed`).
-   - Ações compostas e gestos de mouse com `ActionChains` (Hover, Drag and Drop, Duplo clique).
+   - Cliques, digitação (`send_keys`), teclas especiais (`Keys`), campos limpos (`clear`).
+   - Manipulação de Dropdowns com a classe `Select`.
+   - Ações compostas e gestos de mouse com `ActionChains` (Hover, Drag and Drop).
 
 5. [Módulo 05 - Gerenciamento de Esperas (Waits)](./05-gerenciamento-de-esperas-waits/README.md)
-   - Por que páginas dinâmicas (AJAX/React/Vue) quebram scripts simples.
-   - Por que NUNCA usar `time.sleep()`.
-   - Esperas Implícitas (`implicitly_wait`).
-   - Esperas Explícitas (`WebDriverWait`) e `expected_conditions`.
+   - Por que páginas dinâmicas quebram scripts simples e por que NUNCA usar `time.sleep()`.
+   - Esperas Implícitas vs Esperas Explícitas (`WebDriverWait` + `expected_conditions`).
 
 6. [Módulo 06 - Janelas, iFrames e Alertas JavaScript](./06-janelas-frames-e-alertas/README.md)
-   - Como navegar e extrair dados dentro de iFrames.
-   - Manipulação de múltiplas abas e janelas (`window_handles`).
-   - Interceptando e respondendo a Alertas JavaScript (`Alert`).
+   - Navegação dentro de `<iframe>` (`switch_to.frame`).
+   - Múltiplas abas/janelas (`window_handles`) e resposta a Alertas JS nativos (`switch_to.alert`).
 
 7. [Módulo 07 - Execução de JavaScript e Scroll Dinâmico](./07-execucao-javascript-e-scroll/README.md)
-   - Injeção de scripts no navegador com `execute_script()`.
-   - Técnicas de Scroll: Scroll até o final, Scroll até elemento e Scroll infinito.
-   - Leitura de propriedades DOM indisponíveis via Selenium tradicional.
+   - Injeção de scripts com `execute_script()`, cliques forçados e estilos CSS.
+   - Técnicas de rolagem de página e algoritmo de **Scroll Infinito**.
 
 8. [Módulo 08 - Recursos Avançados, Boas Práticas e Anti-Bot](./08-avancado-boas-praticas-anti-bot/README.md)
-   - Configurações de inicialização (`ChromeOptions`): modo Headless, Incógnito, desativar imagens.
-   - Modificando User-Agent e contornando detecções simples de automação.
-   - Tratamento de exceções comuns no Selenium.
-   - Boas práticas de arquitetura e exportação de dados (CSV e JSON).
+   - `ChromeOptions`: modo Headless, User-Agent customizado, contorno de detecção anti-bot (`navigator.webdriver`).
+   - Tratamento de exceções e gravação dos dados em **CSV** e **JSON**.
 
 9. [Módulo 09 - Projeto Prático Completo End-to-End](./09-projeto-pratico-completo/README.md)
-   - Construção de um Web Scraper completo do zero.
-   - Automação de busca, paginação, extração dinâmica de múltiplos dados.
-   - Tratamento de dados ausentes e salvamento estruturado dos resultados.
+   - Web Scraper completo de e-commerce com paginação de múltiplas páginas, extração de catálogo e exportação dupla de arquivos.
 
 ---
 
-## 🛠️ Pré-requisitos para os Alunos
+## ⚡ Como Rodar os Scripts no Google Colab vs Localmente
 
-- **Python 3.8+** instalado na máquina.
-- **Navegador Google Chrome** instalado (versão recente).
-- **Editor de Código** recomendados: VS Code, PyCharm ou Antigravity.
-- Conhecimentos básicos de lógica de programação em Python (variáveis, loops e funções).
-- Nocões básicas de HTML/CSS (tags, atributos e classes).
+Todos os códigos Python deste repositório possuem **auto-detecção de ambiente**.
+
+```python
+import sys
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
+
+def obter_driver():
+    options = Options()
+    
+    # Se estiver no Google Colab, aplica configurações de Nuvem Headless automaticamente!
+    if 'google.colab' in sys.modules:
+        options.add_argument("--headless=new")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
+        options.add_argument("--disable-gpu")
+        options.add_argument("--window-size=1920,1080")
+    else:
+        # Se for no seu PC local, maximiza a janela gráfica normalmente
+        options.add_argument("--start-maximized")
+
+    return webdriver.Chrome(options=options)
+```
+
+- **Para rodar no Google Colab**: Basta executar a célula de instalação inicial do [Módulo 00](./00-configuracao-google-colab/README.md) e copiar qualquer script para uma célula de código.
+- **Para rodar localmente**: Clone o repositório, ative o `venv`, instale `pip install selenium` e execute qualquer script `.py`.
 
 ---
-
-## 💡 Como Usar Este Material em Aula ou Estudo Autônomo
-
-1. Clone ou baixe este repositório no seu computador:
-   ```bash
-   git clone <URL_DO_SEU_REPOSITORIO>
-   cd webS
-   ```
-2. Siga os módulos na ordem cronológica recomendada.
-3. Leia as explicações conceituais antes de executar o código.
-4. Execute os exemplos de código em seu próprio ambiente e experimente alterar valores para fixar o aprendizado!
 
 Aproveite o curso e bons estudos! 🚀

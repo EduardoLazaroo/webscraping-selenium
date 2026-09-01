@@ -1,18 +1,31 @@
 # ==============================================================================
 # SCRIPT: 05_gerenciamento_esperas.py
-# OBJETIVO: Demonstrar o uso profissional de WebDriverWait e Expected Conditions.
+# OBJETIVO: WebDriverWait e Expected Conditions (Compatível com Local e Colab).
 # SITE ALVO: https://the-internet.herokuapp.com/dynamic_loading/1
 # ==============================================================================
 
+import sys
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.chrome.options import Options
+
+def criar_driver():
+    options = Options()
+    if 'google.colab' in sys.modules:
+        options.add_argument("--headless=new")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
+        options.add_argument("--disable-gpu")
+        options.add_argument("--window-size=1920,1080")
+    else:
+        options.add_argument("--start-maximized")
+    return webdriver.Chrome(options=options)
 
 def testar_esperas_explicitas():
     print("🚀 Inicializando o navegador...")
-    driver = webdriver.Chrome()
-    driver.maximize_window()
+    driver = criar_driver()
 
     try:
         url = "https://the-internet.herokuapp.com/dynamic_loading/1"

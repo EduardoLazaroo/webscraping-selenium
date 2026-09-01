@@ -1,19 +1,30 @@
 # ==============================================================================
 # SCRIPT: 02_navegacao_basica.py
-# OBJETIVO: Demonstrar navegação, redimensionamento, leitura de metadados e screenshot.
+# OBJETIVO: Navegação, metadados e screenshots (Compatível com Local e Google Colab).
 # ==============================================================================
 
+import sys
 from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
 import time
+
+def criar_driver():
+    options = Options()
+    if 'google.colab' in sys.modules:
+        options.add_argument("--headless=new")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
+        options.add_argument("--disable-gpu")
+        options.add_argument("--window-size=1920,1080")
+    else:
+        options.add_argument("--start-maximized")
+    return webdriver.Chrome(options=options)
 
 def testar_navegacao():
     print("🚀 Inicializando o Google Chrome...")
-    driver = webdriver.Chrome()
+    driver = criar_driver()
 
     try:
-        driver.maximize_window()
-        print("🖥️ Janela maximizada.")
-
         url_1 = "https://www.wikipedia.org"
         print(f"\n🌐 Navegando para: {url_1}")
         driver.get(url_1)
@@ -52,6 +63,14 @@ def testar_navegacao():
         nome_screenshot = "captura_python_org.png"
         driver.save_screenshot(nome_screenshot)
         print(f"📸 Screenshot salvo como '{nome_screenshot}' no diretório atual.")
+
+        # Se estiver no Colab, tenta exibir a imagem inline
+        if 'google.colab' in sys.modules:
+            try:
+                from IPython.display import Image, display
+                display(Image(nome_screenshot))
+            except ImportError:
+                pass
 
         html_puro = driver.page_source
         print(f"📄 Tamanho total do HTML capturado: {len(html_puro)} caracteres.")

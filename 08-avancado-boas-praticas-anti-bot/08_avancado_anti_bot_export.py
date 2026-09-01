@@ -1,9 +1,10 @@
 # ==============================================================================
 # SCRIPT: 08_avancado_anti_bot_export.py
-# OBJETIVO: Demonstrar modo Headless, bypass de detecção e exportação CSV/JSON.
+# OBJETIVO: Headless, bypass de detecção e exportação (Compatível com Colab).
 # SITE ALVO: http://books.toscrape.com/
 # ==============================================================================
 
+import sys
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.chrome.options import Options
@@ -11,13 +12,15 @@ from selenium.common.exceptions import NoSuchElementException
 import json
 import csv
 
-def executar_scraper_avancado():
-    print("🛠️ Configurando ChromeOptions (Headless + Evasão de Automação)...")
-    
+def criar_driver():
     options = Options()
     options.add_argument("--headless=new")
     options.add_argument("--disable-gpu")
     options.add_argument("--window-size=1920,1080")
+    
+    if 'google.colab' in sys.modules:
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
     
     options.add_argument("--disable-blink-features=AutomationControlled")
     options.add_experimental_option("excludeSwitches", ["enable-automation"])
@@ -29,6 +32,11 @@ def executar_scraper_avancado():
     driver.execute_cdp_cmd("Page.addScriptToEvaluateOnNewDocument", {
         "source": "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"
     })
+    return driver
+
+def executar_scraper_avancado():
+    print("🛠️ Configurando ChromeOptions (Headless + Evasão de Automação)...")
+    driver = criar_driver()
 
     lista_produtos = []
 

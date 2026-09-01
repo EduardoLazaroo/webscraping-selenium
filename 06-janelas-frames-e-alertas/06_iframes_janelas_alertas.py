@@ -1,19 +1,32 @@
 # ==============================================================================
 # SCRIPT: 06_iframes_janelas_alertas.py
-# OBJETIVO: Demonstrar uso de iFrames, troca de abas e alertas nativos JS.
+# OBJETIVO: iFrames, abas e alertas JS (Compatível com Local e Colab).
 # SITE ALVO: https://the-internet.herokuapp.com
 # ==============================================================================
 
+import sys
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.chrome.options import Options
 import time
+
+def criar_driver():
+    options = Options()
+    if 'google.colab' in sys.modules:
+        options.add_argument("--headless=new")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
+        options.add_argument("--disable-gpu")
+        options.add_argument("--window-size=1920,1080")
+    else:
+        options.add_argument("--start-maximized")
+    return webdriver.Chrome(options=options)
 
 def testar_janelas_e_frames():
     print("🚀 Inicializando o navegador...")
-    driver = webdriver.Chrome()
-    driver.maximize_window()
+    driver = criar_driver()
 
     try:
         url_iframe = "https://the-internet.herokuapp.com/iframe"
@@ -30,7 +43,7 @@ def testar_janelas_e_frames():
 
         corpo_editor.clear()
         corpo_editor.send_keys("Olá alunos! Este texto foi digitado DENTRO de um iFrame usando Selenium 4!")
-        time.sleep(2)
+        time.sleep(1)
 
         print("🔙 Voltando o foco para a página principal...")
         driver.switch_to.default_content()
@@ -75,7 +88,7 @@ def testar_janelas_e_frames():
         resultado = driver.find_element(By.ID, "result").text
         print(f"✅ Resultado na página: '{resultado}'")
 
-        time.sleep(2)
+        time.sleep(1)
 
     except Exception as e:
         print(f"❌ Erro ocorrido: {e}")

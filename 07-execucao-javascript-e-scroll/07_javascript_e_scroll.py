@@ -1,17 +1,30 @@
 # ==============================================================================
 # SCRIPT: 07_javascript_e_scroll.py
-# OBJETIVO: Demonstrar injeção de JS, clique forçado, destaque e Scroll Infinito.
+# OBJETIVO: Injeção de JS, clique forçado e Scroll Infinito (Compatível com Colab).
 # SITE ALVO: https://quotes.toscrape.com/scroll
 # ==============================================================================
 
+import sys
 from selenium import webdriver
 from selenium.webdriver.common.by import By
+from selenium.webdriver.chrome.options import Options
 import time
+
+def criar_driver():
+    options = Options()
+    if 'google.colab' in sys.modules:
+        options.add_argument("--headless=new")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
+        options.add_argument("--disable-gpu")
+        options.add_argument("--window-size=1920,1080")
+    else:
+        options.add_argument("--start-maximized")
+    return webdriver.Chrome(options=options)
 
 def testar_javascript_e_scroll():
     print("🚀 Inicializando o navegador...")
-    driver = webdriver.Chrome()
-    driver.maximize_window()
+    driver = criar_driver()
 
     try:
         url = "https://quotes.toscrape.com/scroll"
@@ -27,7 +40,7 @@ def testar_javascript_e_scroll():
             "arguments[0].style.backgroundColor='yellow';",
             primeira_citacao
         )
-        time.sleep(2)
+        time.sleep(1)
 
         print("\n🔄 Iniciando raspagem com Scroll Infinito...")
         
