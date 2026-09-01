@@ -1,30 +1,34 @@
 # ==============================================================================
 # SCRIPT: 05_gerenciamento_esperas.py
-# OBJETIVO: WebDriverWait e Expected Conditions (Compatível com Local e Colab).
+# OBJETIVO: WebDriverWait e Expected Conditions no Google Colab.
 # SITE ALVO: https://the-internet.herokuapp.com/dynamic_loading/1
+# AMBIENTE: Google Colaboratory (Linux Headless)
 # ==============================================================================
 
-import sys
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.chrome.options import Options
 
-def criar_driver():
+
+def criar_driver() -> webdriver.Chrome:
+    """Configura o Chrome WebDriver para o Google Colab."""
     options = Options()
-    if 'google.colab' in sys.modules:
-        options.add_argument("--headless=new")
-        options.add_argument("--no-sandbox")
-        options.add_argument("--disable-dev-shm-usage")
-        options.add_argument("--disable-gpu")
-        options.add_argument("--window-size=1920,1080")
-    else:
-        options.add_argument("--start-maximized")
+    options.add_argument("--headless=new")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--disable-gpu")
+    options.add_argument("--window-size=1920,1080")
+    options.add_argument(
+        "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+    )
     return webdriver.Chrome(options=options)
 
+
 def testar_esperas_explicitas():
-    print("🚀 Inicializando o navegador...")
+    print("🚀 Inicializando o navegador no Google Colab...")
     driver = criar_driver()
 
     try:
@@ -57,8 +61,9 @@ def testar_esperas_explicitas():
         print(f"❌ Erro de Timeout ou falha na espera: {e}")
 
     finally:
-        print("\n🛑 Encerra o driver...")
+        print("\n🛑 Encerrando o driver no Google Colab...")
         driver.quit()
+
 
 if __name__ == "__main__":
     testar_esperas_explicitas()

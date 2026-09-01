@@ -1,120 +1,88 @@
-# Módulo 06: Manipulação de iFrames, Múltiplas Abas/Janelas e Alertas JavaScript
+# Módulo 06: Manipulação de iFrames, Múltiplas Abas e Alertas JavaScript no Google Colab
 
-Durante o scraping de sistemas web complexos (como painéis administrativos, gateways de pagamento, dashboards e sistemas legados), é muito comum encontrar **iFrames**, **abertura de novas abas** e **popups/alertas do navegador**. 
+Durante a raspagem de dados em portais corporativos, gateways de pagamento, dashboards e sistemas legados, é muito comum se deparar com **iFrames**, **abertura de novas abas** e **alertas nativos do navegador**. 
 
-Neste módulo, você aprenderá a alternar o foco do Selenium para interagir com esses elementos isolados.
+Neste módulo, aprenderemos a alternar o foco do Selenium para manipular esses contextos no Google Colab.
 
 ---
 
 ## 🖼️ 1. Trabalhando com iFrames (`<iframe>`)
 
-Um **iFrame** é essencialmente um documento HTML incorporado dentro de outro documento HTML. 
+Um **iFrame** é um documento HTML embutido dentro de outro HTML.
 
-### 🛑 O erro clássico:
-Se você tentar usar `driver.find_element()` em um botão que está dentro de um iFrame sem antes mudar o foco do Selenium para ele, o Selenium lançará o erro `NoSuchElementException`, mesmo que o botão esteja visível na sua tela!
+### 🛑 O Erro Clássico:
+Tentar buscar um elemento dentro de um `<iframe>` sem alternar o foco gera o erro `NoSuchElementException`.
 
-### Sintaxe de Mudança de Foco para iFrame:
-
+### Como Mudar o Foco para o iFrame:
 ```python
-# 1. Alternar foco por ID ou Name do iFrame
-driver.switch_to.frame("id_do_iframe")
+# 1. Por ID ou Name
+driver.switch_to.frame("mce_0_ifr")
 
-# 2. Alternar foco usando o WebElement
-iframe_elem = driver.find_element(By.XPATH, "//iframe[@class='widget']")
+# 2. Por WebElement
+iframe_elem = driver.find_element(By.XPATH, "//iframe[@class='editor']")
 driver.switch_to.frame(iframe_elem)
-
-# 3. Mudar foco usando o Índice (0 = primeiro iframe da página)
-driver.switch_to.frame(0)
 ```
 
-### 🔙 Como Sair do iFrame e Voltar ao HTML Principal:
-Após terminar as interações dentro do iFrame, você **DEVE** retornar ao documento principal:
-
+### 🔙 Retornando ao Documento Principal:
+Após interagir dentro do iFrame, você **deve** restaurar o foco para o HTML pai:
 ```python
-# Retorna para o HTML raiz (Documento Principal)
 driver.switch_to.default_content()
-
-# Retorna para o iFrame pai (caso haja iFrames aninhados)
-driver.switch_to.parent_frame()
 ```
 
 ---
 
-## 🗔 2. Gerenciando Múltiplas Abas e Janelas (`window_handles`)
+## 🗔 2. Gerenciando Múltiplas Abas (`window_handles`)
 
-Quando um clique abre um link em uma nova aba (`target="_blank"`), o Selenium **mantém o foco na aba antiga** até que você ordene explicitamente a troca de janela.
-
-### Conceitos Chave:
-- `driver.current_window_handle`: ID único da aba em que o Selenium está focado no momento.
-- `driver.window_handles`: Lista contendo os IDs de **todas as abas/janelas abertas**.
-
-### Como Alternar Entre Abas:
+Quando um link abre em nova aba (`target="_blank"`), o Selenium mantém o foco na aba original até que ordenemos a troca:
 
 ```python
-# Salva a aba inicial
-aba_principal = driver.current_window_handle
+# ID da aba inicial
+aba_original = driver.current_window_handle
 
-# Executa uma ação que abre uma nova aba...
-driver.find_element(By.ID, "abrir-link").click()
+# Clica no link que abre nova aba...
+driver.find_element(By.LINK_TEXT, "Click Here").click()
 
-# Percorre todas as abas abertas até encontrar a nova
+# Alterna para a nova aba
 for aba in driver.window_handles:
-    if aba != aba_principal:
+    if aba != aba_original:
         driver.switch_to.window(aba)
         break
 
-# Agora o Selenium está controlando a nova aba!
 print(f"Título da nova aba: {driver.title}")
 
-# Fechar a aba nova e voltar para a principal
-driver.close() # Fecha a aba atual
-driver.switch_to.window(aba_principal) # Volta o foco para a inicial
-```
-
-### 🚀 Criando Novas Abas Diretamente (Recurso Selenium 4):
-```python
-# Abre e muda o foco para uma nova aba vazia
-driver.switch_to.new_window('tab')
-
-# Abre e muda o foco para uma nova janela separada
-driver.switch_to.new_window('window')
+# Fecha a nova aba e volta para a original
+driver.close()
+driver.switch_to.window(aba_original)
 ```
 
 ---
 
-## 🚨 3. Interceptando Alertas JavaScript (Alerts)
+## 🚨 3. Interceptando Alertas JavaScript
 
-Alertas nativos do navegador (criados via `alert()`, `confirm()` ou `prompt()` no JS) bloqueiam a navegação até serem respondidos. O Selenium possui o módulo `switch_to.alert` para tratá-los:
+Alertas nativos (`alert()`, `confirm()`, `prompt()`) bloqueiam o navegador até serem respondidos:
 
 ```python
-# Muda o foco para o Alerta ativo na tela
+# Muda o foco para o Alerta ativo
 alerta = driver.switch_to.alert
 
-# Lê a mensagem impressa no alerta
-texto_alerta = alerta.text
-print(f"Mensagem do alerta: {texto_alerta}")
+# Lê a mensagem
+print(alerta.text)
 
-# Clica em 'OK' / 'Aceitar'
+# Confirma (OK)
 alerta.accept()
 
-# Clica em 'Cancelar' (em alertas do tipo confirm)
+# Cancela
 alerta.dismiss()
-
-# Digita um texto em alertas do tipo prompt
-alerta.send_keys("Meu nome é Selenium")
-alerta.accept()
 ```
 
 ---
 
-## 🧪 4. Script Completo Demonstrativo
-
-Crie um arquivo chamado `06_iframes_janelas_alertas.py` e rode o código abaixo:
+## 🧪 4. Script Completo Demonstrativo no Colab (`06_iframes_janelas_alertas.py`)
 
 ```python
 # ==============================================================================
 # SCRIPT: 06_iframes_janelas_alertas.py
-# OBJETIVO: Demonstrar uso de iFrames, troca de abas e alertas nativos JS.
+# OBJETIVO: iFrames, abas e alertas JS no Google Colab.
 # SITE ALVO: https://the-internet.herokuapp.com
 # ==============================================================================
 
@@ -122,101 +90,90 @@ from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.chrome.options import Options
 import time
 
+def criar_driver():
+    options = Options()
+    options.add_argument("--headless=new")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--disable-gpu")
+    options.add_argument("--window-size=1920,1080")
+    options.add_argument(
+        "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+    )
+    return webdriver.Chrome(options=options)
+
 def testar_janelas_e_frames():
-    print("🚀 Inicializando o navegador...")
-    driver = webdriver.Chrome()
-    driver.maximize_window()
+    print("🚀 Inicializando o navegador no Google Colab...")
+    driver = criar_driver()
 
     try:
-        # ----------------------------------------------------------------------
-        # 1. TESTE COM IFRAMES
-        # ----------------------------------------------------------------------
+        # 1. TESTE COM IFRAME
         url_iframe = "https://the-internet.herokuapp.com/iframe"
         print(f"🌐 Acessando página com iFrame: {url_iframe}")
         driver.get(url_iframe)
 
         wait = WebDriverWait(driver, 10)
 
-        # Mudar foco para o iFrame de editor WYSIWYG
-        # O iFrame neste site tem o ID 'mce_0_ifr'
         print("🔄 Alternando foco para o iFrame 'mce_0_ifr'...")
         driver.switch_to.frame("mce_0_ifr")
 
-        # Localiza o corpo do texto dentro do iFrame
         corpo_editor = driver.find_element(By.ID, "tinymce")
         print(f"📖 Texto atual dentro do iFrame: '{corpo_editor.text}'")
 
-        # Limpa o texto original e digita um novo texto
         corpo_editor.clear()
-        corpo_editor.send_keys("Olá alunos! Este texto foi digitado DENTRO de um iFrame usando Selenium 4!")
-        time.sleep(2)
+        corpo_editor.send_keys("Olá Colab! Texto digitado dentro do iFrame.")
 
-        # RETORNAR ao documento principal (Fundamental!)
-        print("🔙 Voltando o foco para a página principal...")
+        print("🔙 Voltando foco para a página principal...")
         driver.switch_to.default_content()
 
-        # ----------------------------------------------------------------------
-        # 2. TESTE COM MÚLTIPLAS ABAS / JANELAS
-        # ----------------------------------------------------------------------
+        # 2. TESTE COM MÚLTIPLAS ABAS
         url_windows = "https://the-internet.herokuapp.com/windows"
         print(f"\n🌐 Acessando página de múltiplas janelas: {url_windows}")
         driver.get(url_windows)
 
         aba_original = driver.current_window_handle
-        print(f"🆔 ID da aba original: {aba_original}")
 
-        # Clica no link que abre uma nova aba
         driver.find_element(By.LINK_TEXT, "Click Here").click()
-        time.sleep(1)
 
-        # Alterna para a nova aba
         print("🔄 Alternando foco para a nova aba criada...")
         for handle in driver.window_handles:
             if handle != aba_original:
                 driver.switch_to.window(handle)
                 break
 
-        # Captura o texto na nova aba
         texto_nova_aba = driver.find_element(By.TAG_NAME, "h3").text
-        print(f"✅ Texto encontrado na nova aba: '{texto_nova_aba}'")
+        print(f"✅ Texto na nova aba: '{texto_nova_aba}'")
         print(f"📌 Título da nova aba: '{driver.title}'")
 
-        # Fecha a nova aba e retorna para a original
-        print("🛑 Fechando a nova aba e voltando para a inicial...")
         driver.close()
         driver.switch_to.window(aba_original)
 
-        # ----------------------------------------------------------------------
-        # 3. TESTE COM ALERTAS JAVASCRIPT
-        # ----------------------------------------------------------------------
+        # 3. TESTE COM ALERTA JAVASCRIPT
         url_alerts = "https://the-internet.herokuapp.com/javascript_alerts"
         print(f"\n🌐 Acessando página de Alertas JS: {url_alerts}")
         driver.get(url_alerts)
 
-        # Dispara um alerta do tipo JS Confirm
         driver.find_element(By.XPATH, "//button[text()='Click for JS Confirm']").click()
         
-        # Espera o alerta estar presente
         wait.until(EC.alert_is_present())
         alerta = driver.switch_to.alert
-        print(f"🚨 Alerta detectado com o texto: '{alerta.text}'")
+        print(f"🚨 Alerta detectado: '{alerta.text}'")
 
-        # Clica em OK
         print("👍 Pressionando 'OK' no alerta...")
         alerta.accept()
 
         resultado = driver.find_element(By.ID, "result").text
         print(f"✅ Resultado na página: '{resultado}'")
 
-        time.sleep(2)
-
     except Exception as e:
         print(f"❌ Erro ocorrido: {e}")
 
     finally:
-        print("\n🛑 Encerra o driver...")
+        print("\n🛑 Encerrando o driver no Colab...")
         driver.quit()
 
 if __name__ == "__main__":
@@ -225,12 +182,12 @@ if __name__ == "__main__":
 
 ---
 
-## 📌 Exercícios Propostos
+## 📌 Exercícios Propostos no Colab
 
-1. Acesse o site `https://the-internet.herokuapp.com/javascript_alerts`.
+1. Acesse `https://the-internet.herokuapp.com/javascript_alerts`.
 2. Clique no botão "Click for JS Prompt".
-3. Use o Selenium para interceptá-lo, digite seu nome no prompt e clique em Aceitar (`accept()`).
-4. Valide se a mensagem exibida na div `#result` contém seu nome.
+3. Digite seu nome no prompt com `alerta.send_keys("Meu Nome")` e dê `alerta.accept()`.
+4. Valide se a mensagem de resultado na tela contém seu nome.
 
 ---
 

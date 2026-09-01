@@ -1,27 +1,36 @@
 # ==============================================================================
 # SCRIPT: 02_navegacao_basica.py
-# OBJETIVO: Navegação, metadados e screenshots (Compatível com Local e Google Colab).
+# OBJETIVO: Navegação, metadados e screenshots no Google Colab.
+# AMBIENTE: Google Colaboratory (Linux Headless)
 # ==============================================================================
 
-import sys
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 import time
 
-def criar_driver():
+try:
+    from IPython.display import Image, display
+except ImportError:
+    Image, display = None, None
+
+
+def criar_driver() -> webdriver.Chrome:
+    """Cria o Chrome WebDriver configurado para o Google Colab."""
     options = Options()
-    if 'google.colab' in sys.modules:
-        options.add_argument("--headless=new")
-        options.add_argument("--no-sandbox")
-        options.add_argument("--disable-dev-shm-usage")
-        options.add_argument("--disable-gpu")
-        options.add_argument("--window-size=1920,1080")
-    else:
-        options.add_argument("--start-maximized")
+    options.add_argument("--headless=new")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--disable-gpu")
+    options.add_argument("--window-size=1920,1080")
+    options.add_argument(
+        "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+    )
     return webdriver.Chrome(options=options)
 
+
 def testar_navegacao():
-    print("🚀 Inicializando o Google Chrome...")
+    print("🚀 Inicializando o Google Chrome no Colab...")
     driver = criar_driver()
 
     try:
@@ -32,7 +41,7 @@ def testar_navegacao():
         print(f"📌 Título 1: {driver.title}")
         print(f"🔗 URL Atual 1: {driver.current_url}")
 
-        time.sleep(2)
+        time.sleep(1)
 
         url_2 = "https://www.python.org"
         print(f"\n🌐 Navegando para: {url_2}")
@@ -41,13 +50,13 @@ def testar_navegacao():
         print(f"📌 Título 2: {driver.title}")
         print(f"🔗 URL Atual 2: {driver.current_url}")
 
-        time.sleep(2)
+        time.sleep(1)
 
         print("\n⬅️ Simulando o botão 'Voltar' do navegador...")
         driver.back()
         print(f"📌 Título após voltar: {driver.title}")
 
-        time.sleep(2)
+        time.sleep(1)
 
         print("\n➡️ Simulando o botão 'Avançar' do navegador...")
         driver.forward()
@@ -56,21 +65,17 @@ def testar_navegacao():
         print("\n🔄 Recarregando a página (Refresh)...")
         driver.refresh()
 
-        print("\n📱 Redimensionando janela para formato mobile (375x812)...")
+        print("\n📱 Redimensionando resolução para formato mobile (375x812)...")
         driver.set_window_size(375, 812)
-        time.sleep(2)
+        time.sleep(1)
 
-        nome_screenshot = "captura_python_org.png"
+        nome_screenshot = "02_captura_python_mobile.png"
         driver.save_screenshot(nome_screenshot)
-        print(f"📸 Screenshot salvo como '{nome_screenshot}' no diretório atual.")
+        print(f"📸 Screenshot salvo como '{nome_screenshot}'.")
 
-        # Se estiver no Colab, tenta exibir a imagem inline
-        if 'google.colab' in sys.modules:
-            try:
-                from IPython.display import Image, display
-                display(Image(nome_screenshot))
-            except ImportError:
-                pass
+        if display and Image:
+            print("🖼️ Exibindo imagem renderizada no notebook:")
+            display(Image(nome_screenshot))
 
         html_puro = driver.page_source
         print(f"📄 Tamanho total do HTML capturado: {len(html_puro)} caracteres.")
@@ -79,8 +84,9 @@ def testar_navegacao():
         print(f"❌ Erro ocorrido: {e}")
 
     finally:
-        print("\n🛑 Encerra sessão do driver...")
+        print("\n🛑 Encerrando sessão do driver no Colab...")
         driver.quit()
+
 
 if __name__ == "__main__":
     testar_navegacao()

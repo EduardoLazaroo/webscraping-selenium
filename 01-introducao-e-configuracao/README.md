@@ -1,135 +1,102 @@
-# Módulo 01: Introdução ao Web Scraping e Configuração do Ambiente
+# Módulo 01: Introdução ao Web Scraping e Primeiro Script no Google Colab
 
-neste módulo inicial, você aprenderá o que é Web Scraping, entendará as diferenças entre Scraping e Crawling, configurará o ambiente virtual Python do zero e escreverá seu primeiro script automatizado utilizando o **Selenium 4**.
+Neste módulo inicial, você aprenderá o que é Web Scraping, entenderá as diferenças conceituais entre Scraping e Crawling, os princípios éticos da coleta de dados e executará seu primeiro script automatizado utilizando o **Selenium 4 no Google Colab**.
 
 ---
 
 ## 🎯 1. O que é Web Scraping?
 
-**Web Scraping** (ou raspagem de dados da web) é o processo automatizado de extrair dados e informações de sites. Em vez de copiar e colar manualmente informações de centenas de páginas, escrevemos um programa em Python para acessar o site, navegar pelas telas, ler o conteúdo desejado e salvar esses dados em um formato estruturado (como CSV, JSON ou Banco de Dados).
+**Web Scraping** (raspagem de dados da web) é a técnica automatizada de extrair informações estruturadas de páginas da internet. Em vez de navegar manualmente e copiar dados para planilhas, escrevemos um programa em Python para acessar o site, interagir com elementos visuais, ler o conteúdo desejado e salvar tudo estruturadamente.
 
 ### 💬 Scraping vs Crawling: Qual a diferença?
-- **Web Crawling**: Trata-se do processo de navegar sistematicamente pela web descobrindo novas páginas e indexando links (como faz o motor de busca do Google).
-- **Web Scraping**: Trata-se da extração focada de dados específicos de páginas conhecidas (ex: extrair o preço de 500 produtos em um e-commerce).
+- **Web Crawling**: Processo de navegar sistematicamente e de forma ampla pela web descobrindo novos links e indexando páginas (exemplo: robôs de indexação do Google e Bing).
+- **Web Scraping**: Processo focado na extração de dados específicos de páginas ou estruturas pré-determinadas (exemplo: coletar título, preço e estoque de livros em um e-commerce).
 
 ---
 
 ## ⚠️ 2. Ética e Boas Práticas no Web Scraping
 
-Antes de iniciar qualquer coleta automatizada, lembre-se de:
-1. **Respeitar os Termos de Serviço** do site alvo.
-2. **Verificar o arquivo `robots.txt`** do site (exemplo: `https://exemplo.com/robots.txt`).
-3. **Evitar sobrecarregar os servidores**: Adicione pausas adequadas entre as requisições para não causar negação de serviço (DDoS não intencional).
-4. **Não coletar dados sensíveis ou pessoais** desrespeitando leis de privacidade (como LGPD ou GDPR).
+Antes de iniciar qualquer coleta de dados automatizada:
+1. **Respeite os Termos de Serviço**: Leia as políticas e termos de uso do site alvo.
+2. **Consulte o `robots.txt`**: Verifique as rotas permitidas para agentes de busca (exemplo: `https://site.com/robots.txt`).
+3. **Não sobrecarregue os servidores**: Utilize tempos de espera e paginação consciente para evitar quedas no serviço.
+4. **Respeite a privacidade**: Nunca colete dados sensíveis ou pessoais sem consentimento (em conformidade com a LGPD).
 
 ---
 
-## 💻 3. Configurando o Ambiente Virtual em Python
+## 📦 3. Preparando o Ambiente no Google Colab
 
-Um **Ambiente Virtual** (`venv`) é uma pasta isolada onde instalaremos as bibliotecas do nosso projeto sem afetar outros projetos Python do sistema.
+No Google Colab, não é necessário criar ambientes virtuais locais nem configurar drivers no sistema operacional. Basta executar a seguinte célula de instalação:
 
-### Passo 1: Abrir o Terminal / Prompt de Comando
-Abra o seu terminal na pasta raiz do seu projeto (`webS`).
-
-### Passo 2: Criar o Ambiente Virtual
-Execute o comando correspondente ao seu sistema operacional:
-
-**No Windows (PowerShell ou Prompt de Comando):**
 ```bash
-python -m venv venv
+# ------------------------------------------------------------------------------
+# INSTALAÇÃO DAS DEPENDÊNCIAS NO GOOGLE COLAB
+# ------------------------------------------------------------------------------
+!apt-get update
+!apt-get install -y chromium-chromedriver
+!pip install selenium
 ```
-
-**No Linux ou macOS:**
-```bash
-python3 -m venv venv
-```
-
-### Passo 3: Ativar o Ambiente Virtual
-
-**No Windows (PowerShell):**
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-*(Se receber erro de permissão no PowerShell, execute primeiro `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`)*
-
-**No Windows (Prompt de Comando - CMD):**
-```cmd
-.\venv\Scripts\activate.bat
-```
-
-**No Linux ou macOS:**
-```bash
-source venv/bin/activate
-```
-
-Quando o ambiente virtual for ativado com sucesso, você verá o prefixo `(venv)` no início da linha de comando do seu terminal.
 
 ---
 
-## 📦 4. Instalando o Selenium 4
+## 🧪 4. Seu Primeiro Script: "Hello World" no Google Colab (`01_hello_selenium.py`)
 
-Com o ambiente `(venv)` ativo, instale a biblioteca do Selenium:
-
-```bash
-pip install selenium
-```
-
-### 🚀 A Grande Novidade do Selenium 4: Selenium Manager!
-Nas versões antigas do Selenium (Selenium 3), era obrigatório baixar manualmente um arquivo executável chamado `chromedriver.exe` compatível exatamente com a versão do seu Google Chrome e colocá-lo no `PATH` do sistema.
-
-No **Selenium 4**, o recurso chamado **Selenium Manager** faz o download e o gerenciamento automático do driver adequado em tempo de execução! Você não precisa mais se preocupar em baixar ou atualizar o `chromedriver` manualmente.
-
----
-
-## 🧪 5. Seu Primeiro Script: "Hello World" com Selenium 4
-
-Crie um arquivo chamado `01_hello_selenium.py` para testar sua instalação.
-
-### Código Python Comentado:
+No Colab, como o navegador roda em segundo plano (Headless), configuramos o `ChromeOptions` com as opções adequadas e utilizamos `IPython.display.Image` para visualizar a página capturada.
 
 ```python
 # ==============================================================================
 # SCRIPT: 01_hello_selenium.py
-# OBJETIVO: Verificar a instalação do Selenium 4 e abrir o navegador Chrome.
+# OBJETIVO: Verificar a inicialização do Selenium 4 no Google Colab.
 # ==============================================================================
 
-# Importamos o módulo webdriver do selenium, que gerencia os navegadores.
 from selenium import webdriver
-import time
+from selenium.webdriver.chrome.options import Options
+from IPython.display import Image, display
+
+def criar_driver():
+    """Configura o Chrome WebDriver com as flags obrigatórias para o Google Colab."""
+    options = Options()
+    options.add_argument("--headless=new")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--disable-gpu")
+    options.add_argument("--window-size=1920,1080")
+    options.add_argument(
+        "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+    )
+    return webdriver.Chrome(options=options)
 
 def main():
-    print("🚀 Iniciando o navegador Google Chrome...")
-    
-    # Inicializa a instância do driver do Chrome.
-    # Graças ao Selenium 4, o driver é baixado e configurado automaticamente!
-    driver = webdriver.Chrome()
+    print("🚀 Inicializando o navegador Google Chrome no Colab...")
+    driver = criar_driver()
     
     try:
-        # Define a URL que desejamos acessar
         url_alvo = "https://www.python.org"
         print(f"🌐 Navegando para: {url_alvo}")
-        
-        # O método .get() instrui o navegador a carregar a página especificada
         driver.get(url_alvo)
         
-        # Obtém o título da página carregada no navegador
+        # Leitura de metadados
         titulo_pagina = driver.title
-        print(f"✅ Página carregada com sucesso!")
+        url_atual = driver.current_url
+        print("✅ Página carregada com sucesso!")
         print(f"📌 Título da página: '{titulo_pagina}'")
+        print(f"🔗 URL atual: '{url_atual}'")
         
-        # Pausa temporária de 3 segundos apenas para podermos visualizar o navegador aberto
-        time.sleep(3)
+        # Salva e exibe o screenshot no Colab
+        nome_screenshot = "01_resultado_python_org.png"
+        driver.save_screenshot(nome_screenshot)
+        print(f"\n📸 Captura salva em '{nome_screenshot}'. Exibindo imagem:")
+        display(Image(nome_screenshot))
         
     except Exception as erro:
         print(f"❌ Ocorreu um erro durante a execução: {erro}")
         
     finally:
-        # O bloco 'finally' garante que o navegador será fechado mesmo se ocorrer erro.
-        print("🛑 Fechando o navegador...")
+        print("\n🛑 Fechando o navegador...")
         driver.quit()
         print("🎉 Execução concluída!")
 
-# Ponto de entrada padrão em scripts Python
 if __name__ == "__main__":
     main()
 ```
@@ -138,19 +105,20 @@ if __name__ == "__main__":
 
 ## 🔍 Explicação Detalhada do Código
 
-- **`from selenium import webdriver`**: Importa a ferramenta principal do Selenium responsável pelo controle direto do navegador web.
-- **`driver = webdriver.Chrome()`**: Cria o objeto de automação. Ao executar esta linha, uma janela real do Google Chrome será aberta na sua tela controlada pelo código.
-- **`driver.get("https://www.python.org")`**: Envia o comando HTTP GET para carregar o site informado. O código aguarda o evento de carregamento base do DOM da página ser concluído.
-- **`driver.title`**: Atributo de leitura que retorna o texto que aparece na aba do navegador (a tag `<title>` do HTML).
-- **`driver.quit()`**: Fecha **todas** as janelas do navegador abertas pelo script e encerra o processo de fundo do driver de forma limpa.
+- **`Options()`**: Define argumentos para o Chromium rodar no ambiente virtual do Colab sem interface gráfica (`--headless=new`, `--no-sandbox`, `--disable-dev-shm-usage`).
+- **`driver = webdriver.Chrome(options=options)`**: Inicializa a sessão do Chrome no servidor do Colab.
+- **`driver.get("https://www.python.org")`**: Carrega a URL especificada e aguarda o evento de carregamento do DOM.
+- **`driver.title` e `driver.current_url`**: Atributos que retornam o título da aba e a URL atual carregada.
+- **`driver.save_screenshot()` e `display(Image(...))`**: Salva a imagem da renderização e exibe na saída da célula do Colab.
+- **`driver.quit()`**: Encerra o processo do navegador e libera a memória alocada no Colab.
 
 ---
 
-## 📌 Exercício Proposto para os Alunos
+## 📌 Exercício Proposto no Colab
 
-1. Altere o script acima para acessar outro site da sua escolha (ex: `https://www.wikipedia.org`).
-2. Imprima no terminal o título do site acessado.
-3. Garanta que o navegador feche corretamente após 5 segundos.
+1. Copie o script acima para uma célula do Google Colab.
+2. Altere o site alvo para `https://www.wikipedia.org`.
+3. Imprima o título retornado e visualize a captura de tela gerada no próprio notebook.
 
 ---
 

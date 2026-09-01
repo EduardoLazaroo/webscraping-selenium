@@ -1,12 +1,12 @@
-# Módulo 02: Fundamentos de Navegação e Inspeção com Selenium
+# Módulo 02: Fundamentos de Navegação e Inspeção no Google Colab
 
-Neste módulo, aprenderemos os comandos essenciais para controlar a janela do navegador, realizar navegação entre páginas, extrair dados do cabeçalho da aplicação e tirar capturas de tela (screenshots) automatizadas.
+Neste módulo, aprenderemos os comandos essenciais para controlar o navegador, realizar navegação entre páginas, extrair dados do cabeçalho da aplicação, manipular a resolução virtual e inspecionar capturas de tela (screenshots) diretamente no **Google Colab**.
 
 ---
 
 ## 🎯 1. Principais Comandos de Navegação
 
-O objeto `driver` possui métodos para simular o comportamento de um usuário interagindo com as setas e botões do navegador:
+O objeto `driver` possui métodos para simular o comportamento de um usuário navegando pela web:
 
 | Método | Descrição |
 |---|---|
@@ -17,121 +17,139 @@ O objeto `driver` possui métodos para simular o comportamento de um usuário in
 
 ---
 
-## 📐 2. Dimensionamento da Janela
+## 📐 2. Dimensionamento da Resolução Virtual no Colab
 
-Podemos alterar a resolução da janela para testar responsividade ou garantir que todos os elementos visíveis apareçam na tela:
+Como o Google Colab roda em modo **Headless (sem monitor físico)**, a resolução do navegador é definida virtualmente:
 
 | Método | Descrição |
 |---|---|
-| `driver.maximize_window()` | Maximiza a janela para ocupar toda a tela. |
-| `driver.minimize_window()` | Minimiza a janela na barra de tarefas. |
-| `driver.set_window_size(w, h)` | Define a largura (`w`) e altura (`h`) em pixels (ex: 1920, 1080). |
+| `driver.set_window_size(1920, 1080)` | Define a resolução de Desktop Full HD (recomendada para scraping). |
+| `driver.set_window_size(375, 812)` | Simula a resolução de uma tela de smartphone (visão Mobile). |
 
 ---
 
 ## 📄 3. Extração de Metadados da Página
 
-Durante o scraping, é fundamental validar se estamos na página correta antes de tentar extrair elementos. Os três atributos mais importantes são:
+Durante a execução do scraper, é essencial validar se o navegador alcançou a rota correta:
 
-- `driver.title`: Retorna o título da página HTML.
+- `driver.title`: Retorna o título da página HTML (tag `<title>`).
 - `driver.current_url`: Retorna a URL exata em que o navegador se encontra (útil após redirecionamentos).
-- `driver.page_source`: Retorna todo o código HTML puro da página como uma string.
+- `driver.page_source`: Retorna todo o código HTML puro da página como uma string Python.
 
 ---
 
-## 📸 4. Screenshots: Tirando Fotos da Tela
+## 📸 4. Screenshots e Exibição no Google Colab
 
-Tirar capturas de tela é útil para relatórios, auditorias de scraping ou para registrar erros durante a automação.
+Como não vemos o navegador abrindo no Colab, o método `save_screenshot` combinado com `IPython.display` é a ferramenta visual oficial para inspecionar páginas raspadas:
 
 ```python
-driver.save_screenshot("minha_captura.png")
+from IPython.display import Image, display
+
+# Salva a captura de tela no disco
+driver.save_screenshot("captura.png")
+
+# Exibe a imagem dentro do próprio notebook do Colab
+display(Image("captura.png"))
 ```
 
 ---
 
-## 🧪 5. Script Completo de Demonstração
-
-Crie um arquivo chamado `02_navegacao_basica.py` e execute o código abaixo:
+## 🧪 5. Script Completo de Demonstração (`02_navegacao_basica.py`)
 
 ```python
 # ==============================================================================
 # SCRIPT: 02_navegacao_basica.py
-# OBJETIVO: Demonstrar navegação, redimensionamento, leitura de metadados e screenshot.
+# OBJETIVO: Navegação, metadados e screenshots no Google Colab.
 # ==============================================================================
 
 from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
 import time
-import os
+
+try:
+    from IPython.display import Image, display
+except ImportError:
+    Image, display = None, None
+
+
+def criar_driver():
+    options = Options()
+    options.add_argument("--headless=new")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--disable-gpu")
+    options.add_argument("--window-size=1920,1080")
+    options.add_argument(
+        "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+    )
+    return webdriver.Chrome(options=options)
+
 
 def testar_navegacao():
-    print("🚀 Inicializando o Google Chrome...")
-    driver = webdriver.Chrome()
+    print("🚀 Inicializando o Google Chrome no Colab...")
+    driver = criar_driver()
 
     try:
-        # 1. Maximizar a janela para garantir visualização completa
-        driver.maximize_window()
-        print("🖥️ Janela maximizada.")
-
-        # 2. Navegar para o primeiro site (Wikipedia)
+        # 1. Navegar para o primeiro site (Wikipedia)
         url_1 = "https://www.wikipedia.org"
         print(f"\n🌐 Navegando para: {url_1}")
         driver.get(url_1)
         
-        # Imprimir informações da página 1
         print(f"📌 Título 1: {driver.title}")
         print(f"🔗 URL Atual 1: {driver.current_url}")
 
-        time.sleep(2) # Pausa apenas para observação didática
+        time.sleep(1)
 
-        # 3. Navegar para o segundo site (Python.org)
+        # 2. Navegar para o segundo site (Python.org)
         url_2 = "https://www.python.org"
         print(f"\n🌐 Navegando para: {url_2}")
         driver.get(url_2)
 
-        # Imprimir informações da página 2
         print(f"📌 Título 2: {driver.title}")
         print(f"🔗 URL Atual 2: {driver.current_url}")
 
-        time.sleep(2)
+        time.sleep(1)
 
-        # 4. Voltar para a página anterior (Wikipedia)
+        # 3. Voltar para a página anterior (Wikipedia)
         print("\n⬅️ Simulando o botão 'Voltar' do navegador...")
         driver.back()
         print(f"📌 Título após voltar: {driver.title}")
-        print(f"🔗 URL após voltar: {driver.current_url}")
 
-        time.sleep(2)
+        time.sleep(1)
 
-        # 5. Avançar novamente para o Python.org
+        # 4. Avançar novamente para o Python.org
         print("\n➡️ Simulando o botão 'Avançar' do navegador...")
         driver.forward()
         print(f"📌 Título após avançar: {driver.title}")
 
-        # 6. Recarregar a página (F5)
+        # 5. Recarregar a página (F5)
         print("\n🔄 Recarregando a página (Refresh)...")
         driver.refresh()
 
-        # 7. Redimensionar a janela para simular tela de celular (Mobile View)
-        print("\n📱 Redimensionando janela para formato mobile (375x812)...")
+        # 6. Redimensionar para mobile e tirar screenshot
+        print("\n📱 Redimensionando resolução para mobile (375x812)...")
         driver.set_window_size(375, 812)
-        time.sleep(2)
-
-        # 8. Capturar um Screenshot da página
-        nome_screenshot = "captura_python_org.png"
+        
+        nome_screenshot = "02_captura_python_mobile.png"
         driver.save_screenshot(nome_screenshot)
-        print(f"📸 Screenshot salvo como '{nome_screenshot}' no diretório atual.")
+        print(f"📸 Screenshot salvo como '{nome_screenshot}'.")
 
-        # 9. Verificar o tamanho do código-fonte HTML extraído
+        if display and Image:
+            print("🖼️ Exibindo captura mobile no notebook:")
+            display(Image(nome_screenshot))
+
+        # 7. Tamanho do HTML retornado
         html_puro = driver.page_source
-        print(f"📄 Tamanho total do HTML capturado: {len(html_puro)} caracteres.")
+        print(f"📄 Tamanho do HTML recebido: {len(html_puro)} caracteres.")
 
     except Exception as e:
         print(f"❌ Erro ocorrido: {e}")
 
     finally:
-        # Encerra o driver completamente
-        print("\n🛑 Encerra sessão do driver...")
+        print("\n🛑 Encerrando sessão do driver no Colab...")
         driver.quit()
+
 
 if __name__ == "__main__":
     testar_navegacao()
@@ -141,17 +159,15 @@ if __name__ == "__main__":
 
 ## ⚡ 6. Diferença Crucial: `driver.close()` vs `driver.quit()`
 
-Muitos alunos se confundem entre esses dois comandos:
-
-1. **`driver.close()`**: Fecha a **aba/janela atual** que está focada pelo Selenium. Se houver outras abas abertas, o processo do driver continuará rodando na memória.
-2. **`driver.quit()`**: Fecha **todas as abas, todas as janelas** e **finaliza o processo de fundo do ChromeDriver**. É a boa prática recomendada para colocar no bloco `finally` para evitar vazamento de memória na sua máquina.
+- **`driver.close()`**: Fecha a aba ativa atual.
+- **`driver.quit()`**: Encerra todas as abas, desaloca o processo do ChromeDriver no servidor Linux do Colab e libera a memória RAM da máquina virtual. **Sempre utilize `driver.quit()` no bloco `finally`**.
 
 ---
 
-## 📌 Exercícios Propostos
+## 📌 Exercícios Propostos no Colab
 
-1. Crie um script que navegue até o `google.com`, imprima a URL atual, vá para o `bing.com`, tire uma foto de cada um e salve com nomes diferentes.
-2. Defina a resolução da janela para Full HD (`1920x1080`) e verifique se o arquivo `.png` gerado salvou na resolução correta.
+1. Crie uma célula no Colab que navegue até `https://www.google.com`, capture a URL atual, em seguida navegue para `https://www.bing.com` e tire um screenshot de cada um.
+2. Altere o tamanho da resolução virtual para Full HD (`1920, 1080`) e confira a visualização inline no notebook.
 
 ---
 

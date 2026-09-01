@@ -1,48 +1,46 @@
-# Módulo 09: Projeto Prático Completo - Web Scraper de E-Commerce com Paginação
+# Módulo 09: Projeto Prático Completo - Web Scraper de E-Commerce com Paginação no Google Colab
 
-Chegamos ao **Módulo Final do Curso**! Neste capítulo, vamos consolidar todo o conhecimento adquirido ao longo dos módulos anteriores em um **Projeto Prático Completo de Nível Profissional**.
+Chegamos ao **Projeto Prático Final**! Neste módulo, vamos consolidar todo o conhecimento adquirido ao longo do curso em um **Web Scraper Completo e Profissional**, executado diretamente no **Google Colab**.
 
-Construiremos um Web Scraper modular que navega por uma loja virtual fictícia ([Books to Scrape](http://books.toscrape.com/)), realiza paginação automática (percorrendo múltiplas páginas de catálogo), extrai dados detalhados dos produtos, trata eventuais erros de forma resiliente e salva todo o dataset em arquivos **CSV** e **JSON**.
+Construiremos um scraper modular que navega pela loja virtual fictícia ([Books to Scrape](http://books.toscrape.com/)), realiza paginação automática (percorrendo múltiplas páginas de catálogo), extrai informações detalhadas dos produtos com tratamento resiliente de erros e exporta todo o dataset em arquivos **CSV** e **JSON** no Google Colab.
 
 ---
 
 ## 🎯 Requisitos e Funcionalidades do Projeto
 
-1. **Configuração Profissional do Driver**: Uso de `ChromeOptions` com suporte ao modo Headless e mascaramento de automação.
-2. **Paginação Automática**: Identificar dinamicamente o botão "Next" (Próxima Página) e navegar continuamente até a última página do catálogo.
-3. **Extração Robusta de Dados**:
+1. **Configuração para o Google Colab**: Inicialização do Chromium com flags Headless, sem interface gráfica e evasão de detecção.
+2. **Paginação Automática**: Identificar dinamicamente o botão "Next" (Próxima Página) e navegar sequencialmente pelas páginas.
+3. **Extração Completa de Dados**:
    - Título do livro.
    - Preço (com moeda).
    - Avaliação por estrelas.
-   - Status de disponibilidade em estoque.
-   - URL com o link direto dos detalhes do livro.
-4. **Gerenciamento de Esperas**: Aplicação de `WebDriverWait` para garantir estabilidade.
-5. **Tratamento de Exceções**: Resiliência contra páginas lentas ou itens com campos ausentes.
-6. **Armazenamento Estruturado**: Exportação dupla para os formatos `.json` e `.csv` codificados em UTF-8.
+   - Status de disponibilidade no estoque.
+   - Link direto para a página de detalhes.
+   - Data e hora da coleta (`timestamp`).
+4. **Gerenciamento de Esperas**: Aplicação de `WebDriverWait` para garantir estabilidade contra variações de rede.
+5. **Tratamento de Exceções**: Resiliência contra campos ausentes ou timeouts.
+6. **Exportação Dupla**: Salvamento dos dados em `.json` e `.csv` codificados em UTF-8 com suporte ao download no Colab.
 
 ---
 
-## 🧱 Arquitetura do Código
+## 🧱 Arquitetura das Funções
 
-Para manter o código didático e profissional, o script é organizado em funções com responsabilidades únicas:
-
-- `iniciar_driver()`: Configura e instancia o objeto do Selenium WebDriver.
-- `extrair_livros_da_pagina(driver)`: Coleta a lista de livros visíveis na página atual.
-- `salvar_resultados(dados, formato)`: Exporta a lista de dicionários para disco.
-- `executar_scraper()`: Função orquestradora do fluxo principal.
+- `iniciar_driver()`: Configura e instancia o Selenium WebDriver no ambiente do Colab.
+- `extrair_livros_da_pagina(driver)`: Coleta a lista de livros visíveis na página atual do catálogo.
+- `salvar_dados_json(dados, arquivo)`: Exporta a lista para formato JSON.
+- `salvar_dados_csv(dados, arquivo)`: Exporta a lista para formato CSV.
+- `executar_scraper(max_paginas)`: Orquestra a paginação, a extração e a persistência dos relatórios.
 
 ---
 
-## 🧪 Código Completo do Projeto (`09_projeto_pratico.py`)
-
-Crie o arquivo `09_projeto_pratico.py` no seu repositório:
+## 🧪 Código Completo do Projeto Final no Google Colab (`09_projeto_pratico.py`)
 
 ```python
 # ==============================================================================
 # SCRIPT: 09_projeto_pratico.py
-# PROJETO FINAL: Web Scraper de E-Commerce com Paginação e Exportação Dupla
+# PROJETO FINAL: Web Scraper de E-Commerce com Paginação no Google Colab
 # SITE ALVO: http://books.toscrape.com/
-# AUTOR: Curso Completo de Selenium & Python
+# AMBIENTE: Google Colaboratory (Linux Headless)
 # ==============================================================================
 
 import csv
@@ -55,22 +53,22 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import NoSuchElementException, TimeoutException
+from selenium.common.exceptions import NoSuchElementException
 
 
-def iniciar_driver(headless: bool = True) -> webdriver.Chrome:
+def iniciar_driver() -> webdriver.Chrome:
     """
-    Configura e inicializa o navegador Google Chrome com opções otimizadas.
+    Configura e inicializa o navegador Chrome otimizado para o Google Colab.
     """
-    print("🛠️ Configurando opções do navegador Chrome...")
+    print("🛠️ Configurando opções do navegador para o Google Colab...")
     options = Options()
-    
-    if headless:
-        print("🕶️ Executando em MODO HEADLESS (sem interface gráfica).")
-        options.add_argument("--headless=new")
-    
+    options.add_argument("--headless=new")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--disable-gpu")
     options.add_argument("--window-size=1920,1080")
+    
+    # Evasão de detecção
     options.add_argument("--disable-blink-features=AutomationControlled")
     options.add_experimental_option("excludeSwitches", ["enable-automation"])
     options.add_experimental_option("useAutomationExtension", False)
@@ -81,7 +79,7 @@ def iniciar_driver(headless: bool = True) -> webdriver.Chrome:
 
     driver = webdriver.Chrome(options=options)
     
-    # Ocultar navigator.webdriver
+    # Mascara a flag navigator.webdriver
     driver.execute_cdp_cmd("Page.addScriptToEvaluateOnNewDocument", {
         "source": "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"
     })
@@ -94,12 +92,11 @@ def extrair_livros_da_pagina(driver: webdriver.Chrome) -> list:
     Extrai as informações de todos os livros presentes na página atual.
     """
     livros_pagina = []
-    # Localiza todos os cartões de produtos
     artigos = driver.find_elements(By.CSS_SELECTOR, "article.product_pod")
 
     for artigo in artigos:
         try:
-            # 1. Título do livro
+            # 1. Título e link de detalhes
             elem_link = artigo.find_element(By.CSS_SELECTOR, "h3 > a")
             titulo = elem_link.get_attribute("title")
             link_detalhes = elem_link.get_attribute("href")
@@ -110,10 +107,9 @@ def extrair_livros_da_pagina(driver: webdriver.Chrome) -> list:
             # 3. Disponibilidade no estoque
             estoque = artigo.find_element(By.XPATH, ".//p[contains(@class, 'instock')]").text.strip()
 
-            # 4. Avaliação (Estrelas)
+            # 4. Avaliação por estrelas (One, Two, Three, Four, Five)
             elem_star = artigo.find_element(By.CSS_SELECTOR, "p.star-rating")
             classes = elem_star.get_attribute("class").split()
-            # As notas vêm como palavras em inglês (One, Two, Three, Four, Five)
             nota = [c for c in classes if c != "star-rating"][0]
 
             livros_pagina.append({
@@ -159,15 +155,12 @@ def salvar_dados_csv(dados: list, arquivo_saida: str):
 
 def executar_scraper(max_paginas: int = 3):
     """
-    Função principal que orquestra a navegação, paginação e salvamento de dados.
-    
-    :param max_paginas: Número máximo de páginas a raspar para demonstração.
+    Função principal que orquestra a navegação, paginação e salvamento de dados no Google Colab.
     """
     inicio_execucao = time.time()
     url_inicial = "http://books.toscrape.com/"
     
-    # Inicializa o navegador (Defina headless=False para ver a execução na tela)
-    driver = iniciar_driver(headless=True)
+    driver = iniciar_driver()
     wait = WebDriverWait(driver, 10)
     
     todos_os_livros = []
@@ -180,75 +173,73 @@ def executar_scraper(max_paginas: int = 3):
         while pagina_atual <= max_paginas:
             print(f"\n📄 --- RASPANDO PÁGINA {pagina_atual} de {max_paginas} ---")
             
-            # Garante que a lista de produtos da página está presente
+            # Aguarda a renderização dos produtos
             wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, "article.product_pod")))
             
-            # Extrai os livros da página corrente
+            # Coleta os livros da página atual
             livros_coletados = extrair_livros_da_pagina(driver)
             todos_os_livros.extend(livros_coletados)
             print(f"✅ {len(livros_coletados)} livros coletados na página {pagina_atual}.")
 
-            # ------------------------------------------------------------------
-            # NAVEGAÇÃO DE PAGINAÇÃO: Procurando o botão 'next'
-            # ------------------------------------------------------------------
+            # Paginação: tenta encontrar e clicar no botão 'Next'
             try:
                 botao_proximo = driver.find_element(By.XPATH, "//li[@class='next']/a")
                 print("➡️ Botão 'Next' encontrado. Navegando para a próxima página...")
                 botao_proximo.click()
                 pagina_atual += 1
             except NoSuchElementException:
-                print("🏁 Não há mais páginas disponíveis (Fim do catálogo).")
+                print("🏁 Fim do catálogo alcançado (sem botão Next).")
                 break
 
     except Exception as erro_geral:
         print(f"❌ Ocorreu um erro crítico durante a raspagem: {erro_geral}")
 
     finally:
-        print("\n🛑 Encerra sessão do Selenium WebDriver...")
+        print("\n🛑 Encerrando sessão do Selenium WebDriver no Colab...")
         driver.quit()
 
-    # --------------------------------------------------------------------------
-    # RESUMO E EXPORTAÇÃO DOS DADOS
-    # --------------------------------------------------------------------------
+    # Relatório final
     tempo_total = round(time.time() - inicio_execucao, 2)
     print("\n" + "=" * 50)
-    print(f"📊 RELATÓRIO FINAL DA EXECUÇÃO")
+    print("📊 RELATÓRIO FINAL DA EXECUÇÃO NO GOOGLE COLAB")
     print(f"  • Total de livros raspados: {len(todos_os_livros)}")
     print(f"  • Páginas percorridas: {pagina_atual - 1 if pagina_atual > max_paginas else pagina_atual}")
     print(f"  • Tempo total gasto: {tempo_total} segundos")
     print("=" * 50 + "\n")
 
-    # Salva os arquivos finais
-    salvar_dados_json(todos_os_livros, "relatorio_livros_final.json")
-    salvar_dados_csv(todos_os_livros, "relatorio_livros_final.csv")
-    print("\n🎉 PARABÉNS! Você concluiu com sucesso o projeto prático final de Web Scraping!")
+    # Salva os arquivos no disco do Colab
+    nome_json = "relatorio_livros_final.json"
+    nome_csv = "relatorio_livros_final.csv"
+    salvar_dados_json(todos_os_livros, nome_json)
+    salvar_dados_csv(todos_os_livros, nome_csv)
+
+    # Download direto no Colab
+    try:
+        from google.colab import files
+        print("\n📥 Fazendo o download dos relatórios gerados:")
+        files.download(nome_csv)
+        files.download(nome_json)
+    except ImportError:
+        pass
+
+    print("\n🎉 PARABÉNS! Você concluiu com sucesso o projeto prático de Web Scraping no Google Colab!")
 
 
 if __name__ == "__main__":
-    # Execute a função delimitando para 3 páginas por padrão
     executar_scraper(max_paginas=3)
 ```
 
 ---
 
-## 🔍 Análise dos Resultados
-
-Após executar o script `09_projeto_pratico.py`:
-1. Serão gerados dois arquivos na raiz da pasta:
-   - `relatorio_livros_final.json`
-   - `relatorio_livros_final.csv`
-2. Você pode abrir o arquivo `.csv` no Excel, Google Sheets ou no VS Code para visualizar a tabela de dados limpa e pronta para uso!
-
----
-
 ## 🏆 Conclusão do Curso
 
-Parabéns por chegar ao fim desta jornada! Agora você tem em mãos uma base sólida, teórica e prática para:
-- Automatizar qualquer navegador web com **Selenium 4**.
-- Construir Web Scrapers resilientes com **Esperas Explícitas**.
-- Contornar limitações de layouts modernos com **JavaScript** e **iFrames**.
-- Raspar em alta performance com o modo **Headless**.
-- Estruturar e entregar conjuntos de dados prontos para análise!
+Parabéns por concluir todo o treinamento! Agora você domina:
+- A configuração e execução do **Selenium 4 no Google Colab**.
+- A localização precisa de elementos usando **XPATH** e **CSS Selectors**.
+- O gerenciamento robusto de páginas assíncronas com **Esperas Explícitas (`WebDriverWait`)**.
+- A navegação em **iFrames**, **múltiplas abas** e **alertas**.
+- A injeção de **JavaScript** e algoritmos de **Scroll Infinito**.
+- A evasão de assinaturas de automação e **exportação de dados em CSV e JSON**.
 
 ---
 

@@ -1,6 +1,6 @@
-# Módulo 03: Localização de Elementos no DOM (HTML)
+# Módulo 03: Localização de Elementos no DOM (HTML) no Google Colab
 
-O coração do Web Scraping e da automação web é a capacidade de **localizar elementos específicos** dentro de uma página HTML (como botões, campos de texto, tabelas, links e títulos). Neste módulo, aprenderemos a utilizar a classe `By` e dominaremos as duas ferramentas mais poderosas da Web: **XPATH** e **CSS Selectors**.
+O coração do Web Scraping é a capacidade de **localizar elementos específicos** dentro de uma página HTML (como botões, campos de texto, tabelas, links, títulos e preços). Neste módulo, aprenderemos a utilizar a classe `By` e dominaremos as duas ferramentas mais poderosas da Web: **XPATH** e **CSS Selectors** diretamente no Google Colab.
 
 ---
 
@@ -20,11 +20,11 @@ O Selenium fornece dois métodos principais no objeto `driver`:
 
 2. **`driver.find_elements(By, "valor")`**:
    - Retorna uma **lista de elementos** (`[WebElement, WebElement, ...]`).
-   - **NÃO lança exceção** se não encontrar nada; simplesmente retorna uma lista vazia (`[]`). Excelente para verificar se um elemento existe ou para coletar tabelas/listas de itens!
+   - **NÃO lança exceção** se não encontrar nada; simplesmente retorna uma lista vazia (`[]`). Excelente para verificar se um elemento existe ou para coletar listas de itens (ex: todos os livros da página).
 
 ---
 
-## 🔍 2. As Estratégias de Localização Básicas
+## 🔍 2. Estratégias de Localização Básicas
 
 | Estratégia | Exemplo no HTML | Sintaxe em Python |
 |---|---|---|
@@ -37,15 +37,15 @@ O Selenium fornece dois métodos principais no objeto `driver`:
 
 ---
 
-## 🚀 3. O Guia Definitivo de XPATH
+## 🚀 3. Guia Definitivo de XPATH
 
-**XPATH (XML Path Language)** é uma linguagem de consulta utilizada para navegar através de elementos e atributos em um documento XML/HTML. É a ferramenta de localização mais flexível e poderosa do Selenium.
+**XPATH (XML Path Language)** é uma linguagem de consulta utilizada para navegar através de elementos e atributos no documento HTML.
 
 ### 🛑 XPATH Absoluto vs Relativo
 - **Absoluto (NÃO RECOMENDADO)**: `/html/body/div[1]/div[2]/form/input[1]`
-  - *Problema*: Se qualquer div for adicionada ou alterada pelo site, seu código quebra imediatamente!
+  - *Problema*: Se qualquer `<div>` for adicionada ou alterada pelo site, seu código quebra imediatamente.
 - **Relativo (RECOMENDADO)**: `//input[@id='username']`
-  - *Vantagem*: Procura diretamente o elemento em qualquer lugar da página.
+  - *Vantagem*: Procura diretamente o elemento em qualquer lugar da árvore DOM.
 
 ### Sintaxes Essenciais de XPATH Relativo:
 
@@ -85,9 +85,9 @@ O Selenium fornece dois métodos principais no objeto `driver`:
 
 ---
 
-## 🎨 4. O Guia Definitivo de CSS Selectors
+## 🎨 4. Guia Definitivo de CSS Selectors
 
-O **CSS Selector** é a mesma sintaxe que os desenvolvedores web usam para estilizar páginas. É extremamente rápido e legível.
+O **CSS Selector** é extremamente rápido e conciso.
 
 | Alvo | Sintaxe CSS | Exemplo em Python |
 |---|---|---|
@@ -99,70 +99,67 @@ O **CSS Selector** é a mesma sintaxe que os desenvolvedores web usam para estil
 
 ---
 
-## 🧪 5. Script Prático Demonstrativo
+## 🧪 5. Script Prático no Google Colab (`03_localizando_elementos.py`)
 
-Neste exemplo, vamos navegar até a loja de demonstração [Books to Scrape](http://books.toscrape.com/) (um site público feito especialmente para treinar scraping) e aplicar todas as técnicas de localização.
-
-Crie um arquivo chamado `03_localizando_elementos.py`:
+No site de treino [Books to Scrape](http://books.toscrape.com/):
 
 ```python
 # ==============================================================================
 # SCRIPT: 03_localizando_elementos.py
-# OBJETIVO: Demonstrar todas as formas de localizar elementos HTML no Selenium.
+# OBJETIVO: Demonstrar By, XPATH e CSS Selectors no Google Colab.
 # SITE ALVO: http://books.toscrape.com/
 # ==============================================================================
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
+from selenium.webdriver.chrome.options import Options
 import time
 
+def criar_driver():
+    options = Options()
+    options.add_argument("--headless=new")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--disable-gpu")
+    options.add_argument("--window-size=1920,1080")
+    options.add_argument(
+        "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+    )
+    return webdriver.Chrome(options=options)
+
 def executar_localizacao():
-    print("🚀 Iniciando o navegador para o site Books to Scrape...")
-    driver = webdriver.Chrome()
-    driver.maximize_window()
+    print("🚀 Iniciando o navegador no Colab para o site Books to Scrape...")
+    driver = criar_driver()
 
     try:
         driver.get("http://books.toscrape.com/")
         print("✅ Site carregado com sucesso!\n")
 
-        # ----------------------------------------------------------------------
-        # 1. Localizando elemento por TAG_NAME e obtendo texto
-        # ----------------------------------------------------------------------
+        # 1. Localizando por TAG_NAME
         header_h1 = driver.find_element(By.TAG_NAME, "h1")
-        print(f"1. [TAG_NAME] Título H1 do site: '{header_h1.text}'")
+        print(f"1. [TAG_NAME] Título H1: '{header_h1.text}'")
 
-        # ----------------------------------------------------------------------
-        # 2. Localizando elemento por CLASS_NAME
-        # ----------------------------------------------------------------------
+        # 2. Localizando por CLASS_NAME
         alerta_info = driver.find_element(By.CLASS_NAME, "alert-warning")
-        print(f"2. [CLASS_NAME] Texto do aviso: '{alerta_info.text.strip()}'")
+        print(f"2. [CLASS_NAME] Aviso: '{alerta_info.text.strip()}'")
 
-        # ----------------------------------------------------------------------
-        # 3. Localizando link por LINK_TEXT
-        # ----------------------------------------------------------------------
+        # 3. Localizando por LINK_TEXT
         link_travel = driver.find_element(By.LINK_TEXT, "Travel")
-        print(f"3. [LINK_TEXT] Texto do Link: '{link_travel.text}' | URL: {link_travel.get_attribute('href')}")
+        print(f"3. [LINK_TEXT] Link: '{link_travel.text}' | URL: {link_travel.get_attribute('href')}")
 
-        # ----------------------------------------------------------------------
-        # 4. Localizando múltiplos elementos com find_elements
-        # ----------------------------------------------------------------------
-        # Encontra todas as tags <article> com a classe 'product_pod' (livros na página)
+        # 4. Localizando múltiplos elementos com find_elements e CSS Selector
         livros = driver.find_elements(By.CSS_SELECTOR, "article.product_pod")
-        print(f"\n4. [find_elements] Total de livros encontrados na página inicial: {len(livros)}")
+        print(f"\n4. [find_elements] Total de livros encontrados na página: {len(livros)}")
 
         print("\n--- 📚 Extraindo dados dos 3 primeiros livros com XPATH e CSS ---")
         for i, livro in enumerate(livros[:3], start=1):
-            # Usamos o próprio elemento 'livro' como ponto de partida para a busca interna!
-            
-            # Título do livro via CSS Selector relativo
             titulo_elem = livro.find_element(By.CSS_SELECTOR, "h3 > a")
             titulo = titulo_elem.get_attribute("title")
             
-            # Preço do livro via XPATH relativo (note o ponto '.' no início do XPATH para indicar busca relativa!)
             preco_elem = livro.find_element(By.XPATH, ".//p[@class='price_color']")
             preco = preco_elem.text
 
-            # Status de disponibilidade
             estoque_elem = livro.find_element(By.XPATH, ".//p[contains(@class, 'instock')]")
             estoque = estoque_elem.text.strip()
 
@@ -172,14 +169,12 @@ def executar_localizacao():
             print(f"  📦 Estoque: {estoque}")
             print("-" * 40)
 
-        time.sleep(3)
-
     except Exception as e:
         print(f"❌ Erro ao localizar elemento: {e}")
 
     finally:
         driver.quit()
-        print("\n🛑 Navegador fechado.")
+        print("\n🛑 Navegador fechado no Colab.")
 
 if __name__ == "__main__":
     executar_localizacao()
@@ -187,20 +182,10 @@ if __name__ == "__main__":
 
 ---
 
-## 💡 Dica de Ouro: Como Inspecionar Elementos no Google Chrome
+## 📌 Exercícios Propostos no Colab
 
-1. Abra o site no Chrome.
-2. Clique com o **botão direito do mouse** sobre qualquer elemento (botão, imagem ou texto) e selecione **Inspecionar** (ou aperte `F12`).
-3. No painel DevTools que abrir:
-   - Pressione `Ctrl + F` (ou `Cmd + F` no Mac) na aba *Elements*.
-   - Digite seu **XPATH** ou **CSS Selector** na caixa de busca para testar se ele encontra o elemento exato antes de colocar no seu código Python!
-
----
-
-## 📌 Exercícios Propostos
-
-1. No site `http://books.toscrape.com/`, crie um XPATH para encontrar a categoria "Science Fiction" na barra lateral esquerda.
-2. Escreva um script usando `find_elements` que percorra a lista de categorias laterais e imprima o nome de todas no terminal.
+1. No site `http://books.toscrape.com/`, crie um XPATH para localizar o link da categoria "Science Fiction" na barra lateral esquerda.
+2. Escreva um script em uma célula do Colab usando `find_elements` que percorra todas as categorias laterais e imprima o nome e o link de cada uma.
 
 ---
 

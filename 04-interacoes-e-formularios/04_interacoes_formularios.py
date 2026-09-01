@@ -1,10 +1,10 @@
 # ==============================================================================
 # SCRIPT: 04_interacoes_formularios.py
-# OBJETIVO: Formulários, Select e ActionChains (Compatível com Local e Colab).
+# OBJETIVO: Formulários, Select e ActionChains no Google Colab.
 # SITE ALVO: https://the-internet.herokuapp.com
+# AMBIENTE: Google Colaboratory (Linux Headless)
 # ==============================================================================
 
-import sys
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import Select
@@ -12,23 +12,28 @@ from selenium.webdriver import ActionChains
 from selenium.webdriver.chrome.options import Options
 import time
 
-def criar_driver():
+
+def criar_driver() -> webdriver.Chrome:
+    """Configura o Chrome WebDriver para o Google Colab."""
     options = Options()
-    if 'google.colab' in sys.modules:
-        options.add_argument("--headless=new")
-        options.add_argument("--no-sandbox")
-        options.add_argument("--disable-dev-shm-usage")
-        options.add_argument("--disable-gpu")
-        options.add_argument("--window-size=1920,1080")
-    else:
-        options.add_argument("--start-maximized")
+    options.add_argument("--headless=new")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--disable-gpu")
+    options.add_argument("--window-size=1920,1080")
+    options.add_argument(
+        "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+    )
     return webdriver.Chrome(options=options)
 
+
 def testar_interacoes():
-    print("🚀 Inicializando o navegador...")
+    print("🚀 Inicializando o navegador no Google Colab...")
     driver = criar_driver()
 
     try:
+        # 1. Inputs e digitação
         url = "https://the-internet.herokuapp.com/inputs"
         print(f"🌐 Acessando página de inputs: {url}")
         driver.get(url)
@@ -37,16 +42,14 @@ def testar_interacoes():
         
         print("✍️ Digitando o número '12345'...")
         campo_numero.send_keys("12345")
-        time.sleep(1)
 
         print("🧹 Limpando o campo...")
         campo_numero.clear()
-        time.sleep(1)
 
         print("✍️ Digitando o número '98765'...")
         campo_numero.send_keys("98765")
-        time.sleep(1)
 
+        # 2. Manipulação de Dropdowns
         url_dropdown = "https://the-internet.herokuapp.com/dropdown"
         print(f"\n🌐 Acessando página de Dropdown: {url_dropdown}")
         driver.get(url_dropdown)
@@ -61,12 +64,11 @@ def testar_interacoes():
 
         print("👉 Selecionando 'Option 2' pelo texto visível...")
         select.select_by_visible_text("Option 2")
-        time.sleep(1)
 
         print("👉 Selecionando 'Option 1' pelo índice...")
         select.select_by_index(1)
-        time.sleep(1)
 
+        # 3. ActionChains e Hover
         url_hovers = "https://the-internet.herokuapp.com/hovers"
         print(f"\n🌐 Acessando página de Hovers: {url_hovers}")
         driver.get(url_hovers)
@@ -76,7 +78,6 @@ def testar_interacoes():
         actions = ActionChains(driver)
         print("🖱️ Passando o mouse (hover) sobre a primeira imagem de perfil...")
         actions.move_to_element(avatar_1).perform()
-        time.sleep(1)
 
         legenda = driver.find_element(By.XPATH, "(//div[@class='figcaption']/h5)[1]")
         print(f"✅ Texto da legenda que apareceu no hover: '{legenda.text}'")
@@ -85,8 +86,9 @@ def testar_interacoes():
         print(f"❌ Erro durante as interações: {e}")
 
     finally:
-        print("\n🛑 Fechando o navegador...")
+        print("\n🛑 Fechando o navegador no Google Colab...")
         driver.quit()
+
 
 if __name__ == "__main__":
     testar_interacoes()

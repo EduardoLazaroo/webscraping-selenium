@@ -1,10 +1,10 @@
 # ==============================================================================
 # SCRIPT: 06_iframes_janelas_alertas.py
-# OBJETIVO: iFrames, abas e alertas JS (Compatível com Local e Colab).
+# OBJETIVO: iFrames, abas e alertas JS no Google Colab.
 # SITE ALVO: https://the-internet.herokuapp.com
+# AMBIENTE: Google Colaboratory (Linux Headless)
 # ==============================================================================
 
-import sys
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -12,23 +12,28 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.chrome.options import Options
 import time
 
-def criar_driver():
+
+def criar_driver() -> webdriver.Chrome:
+    """Configura o Chrome WebDriver para o Google Colab."""
     options = Options()
-    if 'google.colab' in sys.modules:
-        options.add_argument("--headless=new")
-        options.add_argument("--no-sandbox")
-        options.add_argument("--disable-dev-shm-usage")
-        options.add_argument("--disable-gpu")
-        options.add_argument("--window-size=1920,1080")
-    else:
-        options.add_argument("--start-maximized")
+    options.add_argument("--headless=new")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--disable-gpu")
+    options.add_argument("--window-size=1920,1080")
+    options.add_argument(
+        "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+    )
     return webdriver.Chrome(options=options)
 
+
 def testar_janelas_e_frames():
-    print("🚀 Inicializando o navegador...")
+    print("🚀 Inicializando o navegador no Google Colab...")
     driver = criar_driver()
 
     try:
+        # 1. TESTE COM IFRAME
         url_iframe = "https://the-internet.herokuapp.com/iframe"
         print(f"🌐 Acessando página com iFrame: {url_iframe}")
         driver.get(url_iframe)
@@ -42,12 +47,13 @@ def testar_janelas_e_frames():
         print(f"📖 Texto atual dentro do iFrame: '{corpo_editor.text}'")
 
         corpo_editor.clear()
-        corpo_editor.send_keys("Olá alunos! Este texto foi digitado DENTRO de um iFrame usando Selenium 4!")
+        corpo_editor.send_keys("Olá Colab! Este texto foi digitado DENTRO de um iFrame.")
         time.sleep(1)
 
         print("🔙 Voltando o foco para a página principal...")
         driver.switch_to.default_content()
 
+        # 2. TESTE COM MÚLTIPLAS ABAS
         url_windows = "https://the-internet.herokuapp.com/windows"
         print(f"\n🌐 Acessando página de múltiplas janelas: {url_windows}")
         driver.get(url_windows)
@@ -72,6 +78,7 @@ def testar_janelas_e_frames():
         driver.close()
         driver.switch_to.window(aba_original)
 
+        # 3. TESTE COM ALERTA JAVASCRIPT
         url_alerts = "https://the-internet.herokuapp.com/javascript_alerts"
         print(f"\n🌐 Acessando página de Alertas JS: {url_alerts}")
         driver.get(url_alerts)
@@ -88,14 +95,13 @@ def testar_janelas_e_frames():
         resultado = driver.find_element(By.ID, "result").text
         print(f"✅ Resultado na página: '{resultado}'")
 
-        time.sleep(1)
-
     except Exception as e:
         print(f"❌ Erro ocorrido: {e}")
 
     finally:
-        print("\n🛑 Encerra o driver...")
+        print("\n🛑 Encerrando o driver no Google Colab...")
         driver.quit()
+
 
 if __name__ == "__main__":
     testar_janelas_e_frames()
