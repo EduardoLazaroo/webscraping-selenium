@@ -1,10 +1,65 @@
-# 🐍 Curso Completo de Web Scraping com Python e Selenium 4 no Google Colab
+# Web Scraping com Python e Selenium 4
 
-Seja bem-vindo ao **Guia Definitivo e Didático de Web Scraping com Python e Selenium 4 no Google Colab**! Este material foi 100% estruturado e otimizado para ser executado diretamente na nuvem, no ambiente gratuito do **Google Colaboratory (Colab)**, sem necessidade de instalar nada na sua máquina local e livre de erros de configuração.
+Material didático em 10 módulos, do primeiro script ao projeto completo, com explicações em `README.md` e scripts Python prontos para rodar no Google Colab ou localmente.
+
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Selenium](https://img.shields.io/badge/Selenium-4-43B02A?logo=selenium&logoColor=white)](https://www.selenium.dev/)
+[![Colab](https://img.shields.io/badge/Google_Colab-compatível-F9AB00?logo=googlecolab&logoColor=white)](https://colab.research.google.com/)
+[![License](https://img.shields.io/badge/Licença-MIT-green)](LICENSE)
+
+> Contexto: material de ensino de automação web e coleta de dados, preparado em setembro de 2026.
+
+## Sobre
+
+O curso parte da configuração do navegador headless e avança por navegação, localização de elementos (XPath e CSS), formulários, esperas explícitas, iframes, janelas e alertas, execução de JavaScript e scroll infinito, até boas práticas e exportação em CSV/JSON. O último módulo junta tudo em um scraper com paginação.
+
+Os exemplos usam sites feitos para praticar scraping (`books.toscrape.com`, `quotes.toscrape.com` e `the-internet.herokuapp.com`), além de `python.org` no primeiro script, o que permite rodar tudo sem violar termos de uso de sites reais.
+
+## Tecnologias
+
+| Camada | Tecnologia |
+|---|---|
+| Linguagem | Python 3 |
+| Automação | Selenium 4 (Chrome/Chromium headless) |
+| Ambiente | Google Colab ou máquina local |
+| Saídas | CSV, JSON e capturas de tela |
+
+## Demonstração
+
+Captura gerada pelo script do Módulo 01 (`01_hello_selenium.py`) em execução local:
+
+![Captura gerada pelo script 01](docs/screenshots/01-resultado-hello-selenium.png)
+
+Trecho do CSV gerado pelo projeto prático (Módulo 09), com 3 páginas e 60 livros coletados em cerca de 4 segundos:
+
+```csv
+titulo,preco,estoque,avaliacao,link_detalhes,data_coleta
+A Light in the Attic,£51.77,In stock,Three,https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html,2026-12-19 11:06:29
+Tipping the Velvet,£53.74,In stock,One,https://books.toscrape.com/catalogue/tipping-the-velvet_999/index.html,2026-12-19 11:06:30
+```
+
+## Execução local
+
+Os scripts também rodam fora do Colab: o Selenium 4 baixa o driver compatível automaticamente (Selenium Manager), bastando ter o Google Chrome instalado.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install selenium
+python 09-projeto-pratico-completo/09_projeto_pratico.py
+```
+
+Os arquivos gerados (PNG, CSV e JSON) são salvos na pasta de onde o script foi executado e ficam fora do Git.
 
 ---
 
-## ⚡ Instalação Inicial no Google Colab (Execute 1º em qualquer Notebook)
+## Curso no Google Colab
+
+O material foi pensado para rodar no **Google Colaboratory (Colab)**, sem instalar nada na máquina local.
+
+---
+
+### Instalação inicial no Google Colab (execute primeiro em qualquer notebook)
 
 Antes de rodar qualquer script deste curso no Google Colab, crie uma célula de código inicial e execute a instalação das dependências do Linux e do Python:
 
@@ -19,7 +74,7 @@ Antes de rodar qualquer script deste curso no Google Colab, crie uma célula de 
 
 ---
 
-## 🚀 Função Padrão de Inicialização do Driver para o Google Colab
+### Função padrão de inicialização do driver
 
 Todos os scripts deste curso utilizam a configuração otimizada de navegador para o ambiente em nuvem do Colab:
 
@@ -49,7 +104,7 @@ def criar_driver():
 
 ---
 
-## 🗺️ Sumário do Curso
+## Sumário do curso
 
 O curso está organizado em 10 módulos com explicações teóricas (`README.md`) e scripts Python prontos para copiar e rodar em células do Colab (`.py`):
 
@@ -97,4 +152,10 @@ O curso está organizado em 10 módulos com explicações teóricas (`README.md`
 
 ---
 
-Aproveite o curso e bons estudos no Google Colab! 🚀
+## Autor
+
+**Eduardo Lázaro** — [GitHub](https://github.com/EduardoLazaroo) · [LinkedIn](https://www.linkedin.com/in/eduardo-lazaroo/)
+
+## Licença
+
+Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).
