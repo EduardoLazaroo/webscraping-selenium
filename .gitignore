@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Saídas geradas pelos scripts
+*.png
+*.csv
+*.json
+!docs/screenshots/*.png
+
+# Sistema
+.DS_Store
+.ipynb_checkpoints/
